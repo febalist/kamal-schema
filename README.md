@@ -1,10 +1,11 @@
 # kamal-schema
 
-JSON Schema for [Kamal](https://kamal-deploy.org)'s `config/deploy.yml`, generated from the
-example configs Kamal validates against and regenerated when a new Kamal is released.
+A JSON Schema for [Kamal](https://kamal-deploy.org)'s `config/deploy.yml`.
 
-Kamal ships no schema of its own, so editors offer no completion or validation for deploy
-files. Adding one line gives you key completion, hover documentation and inline errors.
+Kamal publishes no schema, so a deploy file is just plain YAML to an editor: no key
+completion, no documentation on hover, no warning about a misspelled key. Pointing at this
+schema restores all three. It is derived from Kamal's own source and rebuilt for every
+Kamal release, so it does not drift out of date.
 
 ## Usage
 
@@ -14,13 +15,12 @@ Add a modeline to the top of `config/deploy.yml`:
 # yaml-language-server: $schema=https://febalist.github.io/kamal-schema/schemas/latest.json
 ```
 
-Works in any editor backed by [yaml-language-server](https://github.com/redhat-developer/yaml-language-server) —
-VS Code with the YAML extension, Neovim, Helix — and in JetBrains IDEs.
+Any editor that resolves YAML schemas will pick it up.
 
-To pin a specific Kamal version, use its schema instead:
+To pin the schema to a specific Kamal version, point at that version instead of `latest`:
 
 ```yaml
-# yaml-language-server: $schema=https://febalist.github.io/kamal-schema/schemas/2.12.0.json
+# yaml-language-server: $schema=https://febalist.github.io/kamal-schema/schemas/<kamal-version>.json
 ```
 
 Every generated version stays available under `schemas/`.
@@ -58,12 +58,8 @@ Requires Ruby, Node and Bundler.
 
 ```sh
 npm ci
-bin/build 2.12.0
+bin/build <kamal-version>
 ```
 
 This clones Kamal at that tag, generates the schema, runs every check and writes
-`schemas/2.12.0.json`. Nothing is written if a check fails.
-
-## License
-
-MIT
+`schemas/<kamal-version>.json`. Nothing is written if a check fails.
