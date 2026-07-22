@@ -1,0 +1,63 @@
+# Kamal's own fixtures never touch these root keys, so the generated schema is
+# untested against them. This config exercises each one with a realistic value.
+service: shopfront
+image: acme/shopfront
+
+servers:
+  web:
+    - 10.0.0.1
+    - 10.0.0.2: staging
+  jobs:
+    hosts:
+      - 10.0.0.3
+    cmd: bin/jobs
+    stop_timeout: 45
+    options:
+      restart: on-failure:5
+      memory: 2g
+    labels:
+      tier: background
+
+builder:
+  arch: amd64
+
+registry:
+  server: registry.digitalocean.com/acme
+  username: KAMAL_REGISTRY_USER
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+labels:
+  team: platform
+volumes:
+  - /var/lib/shopfront:/rails/storage:ro
+
+hooks_path: .kamal/hooks
+hooks_output:
+  pre-deploy: verbose
+  pre-build: quiet
+secrets_path: .kamal/secrets
+
+allow_empty_roles: true
+retain_containers: 5
+minimum_version: 2.10.0
+drain_timeout: 20
+stop_timeout: 60
+run_directory: /etc/kamal
+
+sshkit:
+  max_concurrent_starts: 20
+  pool_idle_timeout: 600
+  dns_retries: 5
+
+logging:
+  driver: json-file
+  options:
+    max-size: 100m
+    max-file: "3"
+
+output:
+  otel:
+    endpoint: http://otel-gateway:4318
+  file:
+    path: /var/log/kamal/

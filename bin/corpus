@@ -1,0 +1,54 @@
+#!/usr/bin/env ruby
+# Builds the test corpus, rendering each config the way Kamal's own
+# Configuration.load_config_file does (ERB, then YAML with aliases).
+#
+# `accepted` — configs the schema must not complain about: Kamal's test
+#   fixtures, the `kamal init` template, and local samples covering what those
+#   leave out. Kamal itself rejects a few of them for context-dependent reasons
+#   the schema does not encode; see test/check.mjs for why that is deliberate.
+# `rejected` — configs the schema must flag, one per validator rule.
+
+require "yaml"
+require "json"
+require "erb"
+
+# Some fixtures call into Kamal from ERB. Loading the real gem would pull in its
+# whole dependency tree, and the value only has to be a plausible arch string.
+module Kamal
+  module Utils
+    def self.docker_arch = "amd64"
+  end
+end
+
+KAMAL_ROOT = ARGV.fetch(0) { abort "usage: bin/corpus <kamal-checkout> [output.json]" }
+FIXTURES_DIR = File.join(KAMAL_ROOT, "test", "fixtures")
+# The config every new Kamal project starts from.
+INIT_TEMPLATE = File.join(KAMAL_ROOT, "lib", "kamal", "cli", "templates", "deploy.yml")
+SAMPLES_DIR = File.expand_path("../test/samples", __dir__)
+
+def load_config(path)
+  YAML.unsafe_load(ERB.new(File.read(path), trim_mode: "-").result)
+rescue => e
+  abort "#{path}: #{e.class}: #{e.message}"
+end
+
+accepted = Dir[File.join(FIXTURES_DIR, "*.yml")].sort.to_h { |path| [ File.basename(path), load_config(path) ] }
+abort "no fixtures found in #{FIXTURES_DIR}" if accepted.empty?
+
+accepted["cli/templates/deploy.yml"] = load_config(INIT_TEMPLATE)
+
+Dir[File.join(SAMPLES_DIR, "accepted", "*.yml")].sort.each do |path|
+  accepted["samples/#{File.basename(path)}"] = load_config(path)
+end
+
+rejected = load_config(File.join(SAMPLES_DIR, "rejected.yml")).fetch("cases")
+
+corpus = { "accepted" => accepted, "rejected" => rejected }
+output = JSON.pretty_generate(corpus)
+
+if ARGV[1]
+  File.write(ARGV[1], output + "\n")
+  warn "corpus: #{accepted.size} accepted, #{rejected.size} rejected"
+else
+  puts output
+end

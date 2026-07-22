@@ -1,0 +1,311 @@
+#!/usr/bin/env ruby
+# Generates a JSON Schema for Kamal's config/deploy.yml out of the example
+# documents that the gem itself validates against
+# (lib/kamal/configuration/docs/*.yml, also printed by `kamal docs`).
+#
+# The mapping mirrors Kamal::Configuration::Validator#validate_against_example!.
+# Every deviation that validator makes from plain type-matching is reproduced
+# here; the deviations are the only hand-written part of this file.
+
+require "yaml"
+require "json"
+
+KAMAL_ROOT = ARGV.fetch(0) { abort "usage: bin/generate <kamal-checkout> [output.json]" }
+DOCS_DIR = File.join(KAMAL_ROOT, "lib", "kamal", "configuration", "docs")
+VERSION = File.read(File.join(KAMAL_ROOT, "lib", "kamal", "version.rb"))[/VERSION = "(.*)"/, 1] or
+  abort "could not read the Kamal version from #{KAMAL_ROOT}"
+
+# Validator#stringish? accepts String, Symbol, Numeric and booleans wherever the
+# example value is a String, so a string leaf must accept all of them.
+STRINGISH = { "type" => [ "string", "number", "boolean" ] }.freeze
+BOOLEAN = { "type" => "boolean" }.freeze
+ANY_OBJECT = { "type" => "object" }.freeze
+
+# JSON Schema patterns are ECMA-262, so the Ruby sources these mirror are
+# rewritten with ^/$ in place of \A/\z.
+# Validator#validate_restart_policy!
+RESTART_POLICY = "^(?:no|always|unless-stopped|on-failure(?::\\d+)?)$"
+# Validator::Builder#validate!
+CACHE_TYPES = %w[gha registry].freeze
+# Validator::Alias#validate!
+ALIAS_NAME = "^[a-z0-9_-]+$"
+# Validator::Accessory#validate! — exactly one of these must be present
+ACCESSORY_HOST_KEYS = %w[host hosts role roles tag tags].freeze
+# Validator::Env::SPECIAL_KEYS
+ENV_CLEAR, ENV_SECRET, ENV_TAGS = "clear", "secret", "tags"
+
+# Constraints the validators enforce on individual keys, keyed by schema path.
+REFINEMENTS = { "builder/cache/type" => { "enum" => CACHE_TYPES } }.freeze
+
+class Generator
+  def initialize(docs_dir)
+    @docs_dir = docs_dir
+    @docs = {}
+    @descriptions = {}
+  end
+
+  def schema
+    root = doc("configuration")
+
+    {
+      "$schema" => "http://json-schema.org/draft-07/schema#",
+      # Without this there is no way to tell which Kamal a copy of the schema targets.
+      "$comment" => "Generated from Kamal #{VERSION}",
+      "title" => "Kamal deploy.yml",
+      "description" => "Configuration for a Kamal deployment (config/deploy.yml).",
+      "type" => "object",
+      "properties" => properties(root, dpath: [], spath: [], file: "configuration"),
+      # Validator::Configuration is the only validator with allow_extensions?,
+      # so `x-` keys are accepted at the root and nowhere else.
+      "patternProperties" => { "^x-" => true },
+      "additionalProperties" => false
+    }
+  end
+
+  private
+    attr_reader :docs_dir
+
+    def doc(name)
+      @docs[name] ||= YAML.load(source(name))
+    end
+
+    def source(name)
+      File.read(File.join(docs_dir, "#{name}.yml"))
+    end
+
+    # --- schema construction -------------------------------------------------
+
+    def properties(example, dpath:, spath:, file:)
+      example.to_h do |key, value|
+        keyed_dpath, keyed_spath = dpath + [ key ], spath + [ key ]
+        schema = value_schema(key, value, dpath: keyed_dpath, spath: keyed_spath, file: file)
+
+        [ key, described(schema.merge(REFINEMENTS.fetch(keyed_spath.join("/"), {})), file, keyed_dpath) ]
+      end
+    end
+
+    def object(example, dpath:, spath:, file:)
+      {
+        "type" => "object",
+        "properties" => properties(example, dpath: dpath, spath: spath, file: file),
+        "additionalProperties" => false
+      }
+    end
+
+    # Mirrors the branch order of validate_against_example!.
+    def value_schema(key, example, dpath:, spath:, file:)
+      return section(key, spath: spath) if example == "..."
+      return { "type" => [ "boolean", "object" ] } if key == "ssl"
+      return hooks_output if key == "hooks_output"
+      return server_list if key == "hosts"
+
+      case example
+      when Array then array_schema(key, example, spath: spath)
+      when Hash then hash_schema(key, example, dpath: dpath, spath: spath, file: file)
+      else scalar(example)
+      end
+    end
+
+    def array_schema(key, example, spath:)
+      case key
+      when "config" then ssh_config
+      when "files", "directories" then paths
+      when "arch"
+        item = scalar(example.first)
+        { "anyOf" => [ item, { "type" => "array", "items" => item } ] }
+      else { "type" => "array", "items" => scalar(example.first) }
+      end
+    end
+
+    def hash_schema(key, example, dpath:, spath:, file:)
+      case key
+      when "options" then docker_options(spath: spath)
+      when "args" then ANY_OBJECT
+      when "labels" then { "type" => "object", "additionalProperties" => scalar(example.values.first) }
+      else object(example, dpath: dpath, spath: spath, file: file)
+      end
+    end
+
+    def scalar(value)
+      case value
+      when String, Symbol then STRINGISH
+      when Integer then { "type" => "integer" }
+      when Float then { "type" => "number" }
+      when true, false then BOOLEAN
+      else raise "unsupported example scalar #{value.class}: #{value.inspect}"
+      end
+    end
+
+    # --- sections referenced by a "..." placeholder --------------------------
+
+    def section(key, spath:)
+      case key
+      when "registry" then registry
+      when "servers" then servers
+      when "env" then env(root: spath == [ "env" ])
+      when "accessories" then map_of(accessory)
+      when "aliases" then aliases
+      when "proxy" then proxy
+      when "ssh", "builder", "sshkit", "boot", "logging", "output" then simple_section(key)
+      else raise "no section mapping for placeholder key #{key.inspect} at #{spath.join("/")}"
+      end
+    end
+
+    def simple_section(key)
+      file = key
+      object(doc(file).fetch(key), dpath: [ key ], spath: [ key ], file: file)
+    end
+
+    def map_of(value_schema)
+      { "type" => "object", "additionalProperties" => value_schema }
+    end
+
+    # --- hand-written deviations ---------------------------------------------
+
+    # Validator#validate_servers!
+    def server_list
+      tags = { "anyOf" => [ STRINGISH, { "type" => "array", "items" => STRINGISH } ] }
+
+      {
+        "type" => "array",
+        "items" => {
+          "anyOf" => [
+            STRINGISH,
+            { "type" => "object", "minProperties" => 1, "maxProperties" => 1, "additionalProperties" => tags }
+          ]
+        }
+      }
+    end
+
+    # Validator#validate_ssh_config!
+    def ssh_config
+      { "anyOf" => [ BOOLEAN, STRINGISH, { "type" => "array", "items" => STRINGISH } ] }
+    end
+
+    # Validator#validate_paths!
+    def paths
+      entry = {
+        "type" => "object",
+        "properties" => %w[local remote mode owner options].to_h { |k| [ k, STRINGISH ] }
+      }
+
+      { "type" => "array", "items" => { "anyOf" => [ STRINGISH, entry ] } }
+    end
+
+    # Validator#validate_hooks_output!
+    def hooks_output
+      { "anyOf" => [ STRINGISH, { "type" => "object", "additionalProperties" => STRINGISH } ] }
+    end
+
+    # Validator#validate_docker_options! only runs for roles and accessories.
+    def docker_options(spath:)
+      return ANY_OBJECT unless [ %w[servers * options], %w[accessories * options] ].include?(spath)
+
+      { "type" => "object", "properties" => { "restart" => { "type" => "string", "pattern" => RESTART_POLICY } } }
+    end
+
+    # Validator::Servers — a plain host list, or a map of roles.
+    def servers
+      { "anyOf" => [ server_list, map_of(role) ] }
+    end
+
+    # Validator::Role — a host list, or the option hash documented in role.yml.
+    def role
+      example = doc("role").fetch("servers").fetch("workers")
+
+      { "anyOf" => [ server_list, object(example, dpath: [ "servers", "workers" ], spath: [ "servers", "*" ], file: "role") ] }
+    end
+
+    def accessory
+      example = doc("accessory").fetch("accessories").fetch("mysql")
+      schema = object(example, dpath: [ "accessories", "mysql" ], spath: [ "accessories", "*" ], file: "accessory")
+
+      schema.merge("oneOf" => ACCESSORY_HOST_KEYS.map { |key| { "required" => [ key ] } })
+    end
+
+    # Validator::Proxy — also accepts a boolean on roles and at the root.
+    def proxy
+      example = doc("proxy").fetch("proxy")
+      schema = object(example, dpath: [ "proxy" ], spath: [ "proxy" ], file: "proxy")
+        .merge("not" => { "required" => %w[host hosts] })
+
+      { "anyOf" => [ BOOLEAN, schema ] }
+    end
+
+    # Validator::Registry — username and password may be a secret lookup.
+    def registry
+      example = doc("registry").fetch("registry")
+      schema = object(example, dpath: [ "registry" ], spath: [ "registry" ], file: "registry")
+      lookup = { "anyOf" => [ STRINGISH, { "type" => "array", "items" => STRINGISH, "minItems" => 1, "maxItems" => 1 } ] }
+
+      schema["properties"] = schema["properties"].merge("username" => lookup, "password" => lookup)
+      schema
+    end
+
+    def aliases
+      map_of(STRINGISH).merge("propertyNames" => { "pattern" => ALIAS_NAME })
+    end
+
+    # Validator::Env — either a plain map of values, or clear/secret/tags.
+    def env(root:)
+      properties = {
+        ENV_CLEAR => { "type" => "object", "additionalProperties" => STRINGISH },
+        ENV_SECRET => { "type" => "array", "items" => STRINGISH }
+      }
+      properties[ENV_TAGS] = map_of(env(root: false)) if root
+
+      {
+        "anyOf" => [
+          { "type" => "object", "properties" => properties, "additionalProperties" => false },
+          { "type" => "object", "additionalProperties" => STRINGISH }
+        ]
+      }
+    end
+
+    # --- descriptions --------------------------------------------------------
+
+    def described(schema, file, dpath)
+      description = descriptions(file)[dpath.join("/")]
+      description ? { "description" => description }.merge(schema) : schema
+    end
+
+    # The docs are comment-annotated YAML; Psych drops the comments, so they are
+    # collected from the raw text by tracking indentation. A key only gets a
+    # description when a comment block directly precedes it.
+    def descriptions(file)
+      @descriptions[file] ||= begin
+        result = {}
+        stack = []
+        buffer = []
+
+        source(file).each_line do |line|
+          case line
+          when /\A\s*#\s?(.*?)\s*\z/
+            buffer << $1
+          when /\A(\s*)([\w<>.-]+):\s*(.*?)\s*\z/
+            indent, key = $1.length, $2
+            stack.pop while stack.any? && stack.last.first >= indent
+            stack.push([ indent, key ])
+
+            block = buffer.join("\n").strip
+            result[stack.map(&:last).join("/")] ||= block unless block.empty?
+            buffer.clear
+          else
+            buffer.clear
+          end
+        end
+
+        result
+      end
+    end
+end
+
+schema = Generator.new(DOCS_DIR).schema
+output = JSON.pretty_generate(schema)
+
+if ARGV[1]
+  File.write(ARGV[1], output + "\n")
+  warn "wrote #{ARGV[1]} (#{output.bytesize} bytes)"
+else
+  puts output
+end

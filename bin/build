@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Generates the schema for one Kamal version and verifies it against that
+# version's own configs. Writes schemas/<version>.json only when every check
+# passes, so a broken generator never replaces a working schema.
+#
+# usage: bin/build <kamal-version> [work-dir]
+set -euo pipefail
+
+version="${1:-}"
+if [ -z "$version" ]; then
+  echo "usage: bin/build <kamal-version> [work-dir]" >&2
+  exit 2
+fi
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+work="${2:-$root/tmp}"
+kamal="$work/kamal-$version"
+
+# The gem ships lib/ only; the test fixtures the corpus is built from live in
+# the repository, tagged v<version>.
+mkdir -p "$work"
+if [ ! -d "$kamal" ]; then
+  git -c advice.detachedHead=false clone --quiet --depth 1 --branch "v$version" https://github.com/basecamp/kamal "$kamal"
+fi
+
+( cd "$kamal" \
+  && bundle config set --local path vendor/bundle >/dev/null \
+  && bundle config set --local without rubocop >/dev/null \
+  && bundle install --quiet )
+
+"$root/bin/generate" "$kamal" "$work/schema.json"
+"$root/bin/corpus" "$kamal" "$work/corpus.json"
+( cd "$kamal" && RUBYOPT=-W0 bundle exec "$root/bin/differential" "$kamal" "$work/corpus.json" "$work/verdicts.json" )
+
+node "$root/test/check.mjs" "$work/schema.json" "$work/corpus.json" "$work/verdicts.json"
+
+mkdir -p "$root/schemas"
+cp "$work/schema.json" "$root/schemas/$version.json"
+echo "wrote schemas/$version.json"

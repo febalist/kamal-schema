@@ -1,0 +1,117 @@
+# Configs the schema must reject, each keyed by the validator rule it trips.
+#
+# Every case is a deployable base config plus exactly one defect, so that Kamal
+# rejects it for the intended reason and not for some unrelated omission.
+
+base: &base
+  service: app
+  image: acme/app
+  servers:
+    - 1.1.1.1
+  registry:
+    username: user
+    password: pw
+  builder:
+    arch: amd64
+
+cases:
+  unknown root key:
+    <<: *base
+    servce: app
+
+  unknown nested key:
+    <<: *base
+    builder:
+      arch: amd64
+      bogus: 1
+
+  wrong scalar type:
+    <<: *base
+    retain_containers: three
+
+  extension outside the root:
+    <<: *base
+    servers:
+      web:
+        hosts:
+          - 1.1.1.1
+        x-foo: 1
+
+  servers as a scalar:
+    <<: *base
+    servers: 1.1.1.1
+
+  accessory without a host key:
+    <<: *base
+    accessories:
+      db:
+        image: mysql:8.0
+
+  accessory with two host keys:
+    <<: *base
+    accessories:
+      db:
+        image: mysql:8.0
+        host: db1
+        role: web
+
+  unknown key in an accessory:
+    <<: *base
+    accessories:
+      db:
+        image: mysql:8.0
+        host: db1
+        bogus: true
+
+  proxy with both host and hosts:
+    <<: *base
+    proxy:
+      host: a.example.com
+      hosts:
+        - b.example.com
+
+  tags in a role env:
+    <<: *base
+    servers:
+      web:
+        hosts:
+          - 1.1.1.1
+        env:
+          tags:
+            staging:
+              DB_HOST: db1
+
+  invalid restart policy:
+    <<: *base
+    servers:
+      web:
+        hosts:
+          - 1.1.1.1
+        options:
+          restart: sometimes
+
+  invalid builder cache type:
+    <<: *base
+    builder:
+      arch: amd64
+      cache:
+        type: local
+
+  invalid alias name:
+    <<: *base
+    aliases:
+      Bad Name: app exec uname
+
+  nested value in a simple env:
+    <<: *base
+    env:
+      DB:
+        host: db1
+
+  registry secret lookup with two entries:
+    <<: *base
+    registry:
+      username: user
+      password:
+        - PASSWORD_A
+        - PASSWORD_B

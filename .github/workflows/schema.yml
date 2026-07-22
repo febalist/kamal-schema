@@ -1,0 +1,78 @@
+name: Schema
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Kamal releases are irregular, so poll daily rather than react to a release.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Two runs committing schemas at once would race on the same branch.
+concurrency:
+  group: schema
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Resolve the current Kamal version
+        id: kamal
+        run: |
+          version=$(curl -fsS https://rubygems.org/api/v1/versions/kamal/latest.json |
+            ruby -rjson -e 'puts JSON.parse($stdin.read).fetch("version")')
+
+          # The version reaches a shell command and a file path, so it never
+          # gets there unchecked, however trusted the source looks.
+          if ! printf '%s' "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "unexpected version from rubygems: $version" >&2
+            exit 1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Kamal $version"
+
+      - name: Build and verify
+        env:
+          VERSION: ${{ steps.kamal.outputs.version }}
+        run: bin/build "$VERSION"
+
+      - name: Point latest at it
+        env:
+          VERSION: ${{ steps.kamal.outputs.version }}
+        run: cp "schemas/$VERSION.json" schemas/latest.json
+
+      # Pull requests verify only; nothing from an unmerged branch gets published.
+      - name: Publish
+        if: github.event_name != 'pull_request'
+        env:
+          VERSION: ${{ steps.kamal.outputs.version }}
+        run: |
+          git add schemas
+          if git diff --cached --quiet; then
+            echo "schemas unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Schema for Kamal $VERSION"
+          git push

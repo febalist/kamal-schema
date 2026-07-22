@@ -1,0 +1,45 @@
+#!/usr/bin/env ruby
+# Runs every config in the corpus through the real Kamal::Configuration and
+# records its verdict, so the generated schema can be checked against the
+# validator it is derived from instead of against someone's reading of it.
+#
+# Must run under `bundle exec` inside a Kamal checkout with its gems installed.
+
+require "json"
+
+KAMAL_ROOT = ARGV.fetch(0) { abort "usage: bin/differential <kamal-checkout> <corpus.json> [output.json]" }
+CORPUS = ARGV.fetch(1) { abort "usage: bin/differential <kamal-checkout> <corpus.json> [output.json]" }
+
+$LOAD_PATH.unshift File.join(KAMAL_ROOT, "lib")
+require "kamal"
+
+configs = JSON.parse(File.read(CORPUS)).flat_map do |section, entries|
+  entries.map { |name, config| [ "#{section}/#{name}", config ] }
+end
+
+verdicts = configs.to_h do |name, config|
+  verdict =
+    begin
+      # Kamal symbolizes the root keys of a loaded config before validating it.
+      Kamal::Configuration.new(config.transform_keys(&:to_sym))
+      { "verdict" => "valid" }
+    rescue Kamal::ConfigurationError => e
+      { "verdict" => "invalid", "message" => e.message }
+    rescue => e
+      # Anything that is not a ConfigurationError is Kamal doing work beyond
+      # validation (secrets, destinations, the filesystem) and says nothing
+      # about whether the config is well-formed.
+      { "verdict" => "inconclusive", "message" => "#{e.class}: #{e.message}" }
+    end
+
+  [ name, verdict ]
+end
+
+output = JSON.pretty_generate(verdicts)
+
+if ARGV[2]
+  File.write(ARGV[2], output + "\n")
+  warn "differential: #{verdicts.size} configs"
+else
+  puts output
+end
