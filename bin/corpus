@@ -12,13 +12,23 @@ require "yaml"
 require "json"
 require "erb"
 
-# Some fixtures call into Kamal from ERB. Loading the real gem would pull in its
-# whole dependency tree, and the value only has to be a plausible arch string.
+# Some fixtures call into Kamal or its test helpers from ERB, depending on the
+# Kamal version. Loading the real code would pull in its whole dependency tree,
+# and the value only has to be a plausible arch string.
 module Kamal
   module Utils
     def self.docker_arch = "amd64"
   end
 end
+
+module ArchHelper
+  def self.remote_arch = "arm64"
+end
+
+# Kamal sets KAMAL_DESTINATION to the --destination being deployed before it
+# renders a config, and some fixtures refuse to render without one. Any
+# destination name will do.
+ENV["KAMAL_DESTINATION"] = "staging"
 
 KAMAL_ROOT = ARGV.fetch(0) { abort "usage: bin/corpus <kamal-checkout> [output.json]" }
 FIXTURES_DIR = File.join(KAMAL_ROOT, "test", "fixtures")
