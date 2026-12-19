@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$comment": "Generated from Kamal 2.12.0",
+  "$comment": "Generated from Kamal 2.13.0",
   "title": "Kamal deploy.yml",
   "description": "Configuration for a Kamal deployment (config/deploy.yml).",
   "type": "object",
@@ -442,7 +442,7 @@
                             "additionalProperties": false
                           },
                           "run": {
-                            "description": "Run configuration\n\nThese options are used when booting the proxy container.",
+                            "description": "Run configuration\n\nThese options are used when booting the proxy container.\n\nThe proxy times out slow and idle client connections. Each timeout can be\nchanged with an environment variable, set with `env` in `options`:\n\n- `KAMAL_PROXY_READ_HEADER_TIMEOUT` — time to receive the request headers (default 10s)\n- `KAMAL_PROXY_REQUEST_BODY_TIMEOUT` — time to wait for more of the request body (default 60s)\n- `KAMAL_PROXY_IDLE_TIMEOUT` — time to keep an idle keep-alive connection open (default 60s)\n\nBehind a load balancer that keeps idle connections to the proxy open for\nlonger, such as AWS ALB, set the idle timeout above the load balancer's.\nA value of `0` disables a timeout.",
                             "type": "object",
                             "properties": {
                               "http_port": {
@@ -1211,7 +1211,7 @@
             ]
           },
           "port": {
-            "description": "Port mappings\n\nSee [https://docs.docker.com/network/](https://docs.docker.com/network/), and\nespecially note the warning about the security implications of exposing ports publicly.",
+            "description": "Port mappings\n\nPorts must include the address to bind to. Without one, Docker binds the port\non all interfaces, which makes it public. Use the full `ip:host:container` form\n(or the bracketed `[ip]:host:container` form for IPv6):\n\n- `\"127.0.0.1:3306:3306\"` binds localhost only (private — the usual choice for\n  databases, caches, and other backing services)\n- `\"0.0.0.0:3306:3306\"` binds all interfaces (public — reachable from the\n  internet; only use this when you really mean it)\n- `\"[::1]:3306:3306\"` IPv6 localhost\n\nThe same applies to ports published with `publish` in `options`.\n\nSee [https://docs.docker.com/engine/network/port-publishing/](https://docs.docker.com/engine/network/port-publishing/),\nand especially note the security implications of exposing ports publicly.",
             "type": [
               "string",
               "number",
@@ -1582,7 +1582,7 @@
                     "additionalProperties": false
                   },
                   "run": {
-                    "description": "Run configuration\n\nThese options are used when booting the proxy container.",
+                    "description": "Run configuration\n\nThese options are used when booting the proxy container.\n\nThe proxy times out slow and idle client connections. Each timeout can be\nchanged with an environment variable, set with `env` in `options`:\n\n- `KAMAL_PROXY_READ_HEADER_TIMEOUT` — time to receive the request headers (default 10s)\n- `KAMAL_PROXY_REQUEST_BODY_TIMEOUT` — time to wait for more of the request body (default 60s)\n- `KAMAL_PROXY_IDLE_TIMEOUT` — time to keep an idle keep-alive connection open (default 60s)\n\nBehind a load balancer that keeps idle connections to the proxy open for\nlonger, such as AWS ALB, set the idle timeout above the load balancer's.\nA value of `0` disables a timeout.",
                     "type": "object",
                     "properties": {
                       "http_port": {
@@ -1866,7 +1866,7 @@
               "additionalProperties": false
             },
             "run": {
-              "description": "Run configuration\n\nThese options are used when booting the proxy container.",
+              "description": "Run configuration\n\nThese options are used when booting the proxy container.\n\nThe proxy times out slow and idle client connections. Each timeout can be\nchanged with an environment variable, set with `env` in `options`:\n\n- `KAMAL_PROXY_READ_HEADER_TIMEOUT` — time to receive the request headers (default 10s)\n- `KAMAL_PROXY_REQUEST_BODY_TIMEOUT` — time to wait for more of the request body (default 60s)\n- `KAMAL_PROXY_IDLE_TIMEOUT` — time to keep an idle keep-alive connection open (default 60s)\n\nBehind a load balancer that keeps idle connections to the proxy open for\nlonger, such as AWS ALB, set the idle timeout above the load balancer's.\nA value of `0` disables a timeout.",
               "type": "object",
               "properties": {
                 "http_port": {

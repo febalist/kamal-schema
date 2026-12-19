@@ -1,0 +1,2059 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Generated from Kamal 2.13.0",
+  "title": "Kamal deploy.yml",
+  "description": "Configuration for a Kamal deployment (config/deploy.yml).",
+  "type": "object",
+  "properties": {
+    "service": {
+      "description": "The service name\n\nThis is a required value. It is used as the container name prefix.",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "image": {
+      "description": "The Docker image name\n\nThe image will be pushed to the configured registry.",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "labels": {
+      "description": "Labels\n\nAdditional labels to add to the container:",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "volumes": {
+      "description": "Volumes\n\nAdditional volumes to mount into the container:",
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "registry": {
+      "description": "Registry\n\nThe Docker registry configuration, see kamal docs registry:",
+      "type": "object",
+      "properties": {
+        "server": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "username": {
+          "anyOf": [
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        },
+        "password": {
+          "anyOf": [
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "servers": {
+      "description": "Servers\n\nThe servers to deploy to, optionally with custom roles, see kamal docs servers:",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 1,
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "maxProperties": 1,
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number",
+                                "boolean"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "hosts": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "minProperties": 1,
+                          "maxProperties": 1,
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "number",
+                                    "boolean"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "cmd": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  "stop_timeout": {
+                    "type": "integer"
+                  },
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "restart": {
+                        "type": "string",
+                        "pattern": "^(?:no|always|unless-stopped|on-failure(?::\\d+)?)$"
+                      }
+                    }
+                  },
+                  "logging": {
+                    "type": "object",
+                    "properties": {
+                      "driver": {
+                        "description": "Driver\n\nThe logging driver to use, passed to Docker via `--log-driver`:",
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "options": {
+                        "description": "Options\n\nAny logging options to pass to the driver, passed to Docker via `--log-opt`:",
+                        "type": "object"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "proxy": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "host": {
+                            "description": "Hosts\n\nThe hosts that will be used to serve the app. The proxy will only route requests\nto this host to your app.\n\nIf no hosts are set, then all requests will be forwarded, except for matching\nrequests for other apps deployed on that server that do have a host set.\n\nSpecify one of `host` or `hosts`.",
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          },
+                          "hosts": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": [
+                                    "string",
+                                    "number",
+                                    "boolean"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "minProperties": 1,
+                                  "maxProperties": 1,
+                                  "additionalProperties": {
+                                    "anyOf": [
+                                      {
+                                        "type": [
+                                          "string",
+                                          "number",
+                                          "boolean"
+                                        ]
+                                      },
+                                      {
+                                        "type": "array",
+                                        "items": {
+                                          "type": [
+                                            "string",
+                                            "number",
+                                            "boolean"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "app_port": {
+                            "description": "App port\n\nThe port the application container is exposed on.\n\nDefaults to 80:",
+                            "type": "integer"
+                          },
+                          "ssl": {
+                            "description": "SSL\n\nkamal-proxy can provide automatic HTTPS for your application via Let's Encrypt.\n\nThis requires that we are deploying to one server and the host option is set.\nThe host value must point to the server we are deploying to, and port 443 must be\nopen for the Let's Encrypt challenge to succeed.\n\nIf you set `ssl` to `true`, `kamal-proxy` will stop forwarding headers to your app,\nunless you explicitly set `forward_headers: true`\n\nDefaults to `false`:",
+                            "type": [
+                              "boolean",
+                              "object"
+                            ]
+                          },
+                          "ssl_redirect": {
+                            "description": "SSL redirect\n\nBy default, kamal-proxy will redirect all HTTP requests to HTTPS when SSL is enabled.\nIf you prefer that HTTP traffic is passed through to your application (along with\nHTTPS traffic), you can disable this redirect by setting `ssl_redirect: false`:",
+                            "type": "boolean"
+                          },
+                          "forward_headers": {
+                            "description": "Forward headers\n\nWhether to forward the `X-Forwarded-For` and `X-Forwarded-Proto` headers.\n\nIf you are behind a trusted proxy, you can set this to `true` to forward the headers.\n\nBy default, kamal-proxy will not forward the headers if the `ssl` option is set to `true`, and\nwill forward them if it is set to `false`.",
+                            "type": "boolean"
+                          },
+                          "response_timeout": {
+                            "description": "Response timeout\n\nHow long to wait for requests to complete before timing out, defaults to 30 seconds:",
+                            "type": "integer"
+                          },
+                          "path_prefix": {
+                            "description": "Path-based routing\n\nFor applications that split their traffic to different services based on the request path,\nyou can use path-based routing to mount services under different path prefixes.\nUsage sample: path_prefix: '/api'\n\nYou can also specify multiple paths in two ways.\n\nWhen using path_prefix you can supply multiple routes separated by commas.",
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          },
+                          "path_prefixes": {
+                            "description": "You can also specify paths as a list of paths, the configuration will be\nrolled together into a comma separated string.",
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number",
+                                "boolean"
+                              ]
+                            }
+                          },
+                          "strip_path_prefix": {
+                            "description": "By default, the path prefix will be stripped from the request before it is forwarded upstream.\n\nSo in the example above, a request to /api/users/123 will be forwarded to web-1 as /users/123.\n\nTo instead forward the request with the original path (including the prefix),\nspecify --strip-path-prefix=false",
+                            "type": "boolean"
+                          },
+                          "healthcheck": {
+                            "description": "Healthcheck\n\nWhen deploying, the proxy will by default hit `/up` once every second until we hit\nthe deploy timeout, with a 5-second timeout for each request.\n\nOnce the app is up, the proxy will stop hitting the healthcheck endpoint.",
+                            "type": "object",
+                            "properties": {
+                              "interval": {
+                                "type": "integer"
+                              },
+                              "path": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              "timeout": {
+                                "type": "integer"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "buffering": {
+                            "description": "Buffering\n\nWhether to buffer request and response bodies in the proxy.\n\nBy default, buffering is enabled with a max request body size of 1GB and no limit\nfor response size.\n\nYou can also set the memory limit for buffering, which defaults to 1MB; anything\nlarger than that is written to disk.",
+                            "type": "object",
+                            "properties": {
+                              "requests": {
+                                "type": "boolean"
+                              },
+                              "responses": {
+                                "type": "boolean"
+                              },
+                              "max_request_body": {
+                                "type": "integer"
+                              },
+                              "max_response_body": {
+                                "type": "integer"
+                              },
+                              "memory": {
+                                "type": "integer"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "logging": {
+                            "description": "Logging\n\nConfigure request logging for the proxy.\nYou can specify request and response headers to log.\nBy default, `Cache-Control`, `Last-Modified`, and `User-Agent` request headers are logged:",
+                            "type": "object",
+                            "properties": {
+                              "request_headers": {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "number",
+                                    "boolean"
+                                  ]
+                                }
+                              },
+                              "response_headers": {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "number",
+                                    "boolean"
+                                  ]
+                                }
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "run": {
+                            "description": "Run configuration\n\nThese options are used when booting the proxy container.\n\nThe proxy times out slow and idle client connections. Each timeout can be\nchanged with an environment variable, set with `env` in `options`:\n\n- `KAMAL_PROXY_READ_HEADER_TIMEOUT` — time to receive the request headers (default 10s)\n- `KAMAL_PROXY_REQUEST_BODY_TIMEOUT` — time to wait for more of the request body (default 60s)\n- `KAMAL_PROXY_IDLE_TIMEOUT` — time to keep an idle keep-alive connection open (default 60s)\n\nBehind a load balancer that keeps idle connections to the proxy open for\nlonger, such as AWS ALB, set the idle timeout above the load balancer's.\nA value of `0` disables a timeout.",
+                            "type": "object",
+                            "properties": {
+                              "http_port": {
+                                "type": "integer"
+                              },
+                              "https_port": {
+                                "type": "integer"
+                              },
+                              "metrics_port": {
+                                "type": "integer"
+                              },
+                              "debug": {
+                                "type": "boolean"
+                              },
+                              "log_max_size": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              "publish": {
+                                "type": "boolean"
+                              },
+                              "bind_ips": {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "number",
+                                    "boolean"
+                                  ]
+                                }
+                              },
+                              "registry": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              "repository": {
+                                "description": "(defaults to Docker Hub)",
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              "version": {
+                                "description": "(defaults to `basecamp/kamal-proxy`)",
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              "options": {
+                                "type": "object"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "additionalProperties": false,
+                        "not": {
+                          "required": [
+                            "host",
+                            "hosts"
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "labels": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "env": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "clear": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": [
+                                "string",
+                                "number",
+                                "boolean"
+                              ]
+                            }
+                          },
+                          "secret": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number",
+                                "boolean"
+                              ]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "asset_path": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "env": {
+      "description": "Environment variables\n\nSee kamal docs env:",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "clear": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            "secret": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            "tags": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "clear": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        }
+                      },
+                      "secret": {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      ]
+    },
+    "asset_path": {
+      "description": "Asset path\n\nUsed for asset bridging across deployments, default to `nil`.\n\nIf there are changes to CSS or JS files, we may get requests\nfor the old versions on the new container, and vice versa.\n\nTo avoid 404s, we can specify an asset path.\nKamal will replace that path in the container with a mapped\nvolume containing both sets of files.\nThis requires that file names change when the contents change\n(e.g., by including a hash of the contents in the name).\n\nTo configure this, set the path to the assets.\n\nYou can also specify mount options after a colon, such as `ro` for read-only\nor `z`/`Z` for SELinux labels",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "hooks_path": {
+      "description": "Hooks path\n\nPath to hooks, defaults to `.kamal/hooks`.\nSee https://kamal-deploy.org/docs/hooks for more information:",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "hooks_output": {
+      "description": "Hook output\n\nHook output visibility. Can be set globally or per-hook.\nCLI flags (`-v`, `-q`) override these settings.\n\n- `:quiet` - hook output is hidden\n- `:verbose` - hook output is shown\n\nWith no setting, hook output follows CLI verbosity flags.\n\nNote: Failed hooks always show output in the error message regardless of setting.\n\nGlobal setting for all hooks:",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      ]
+    },
+    "secrets_path": {
+      "description": "Secrets path\n\nPath to secrets, defaults to `.kamal/secrets`.\nKamal looks for `<secrets_path>-common` first and then `<secrets_path>`.\nWhen using destinations, it instead looks for `<secrets_path>-common` first and then\n`<secrets_path>.<destination>`. Later files override earlier ones.",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "error_pages_path": {
+      "description": "Error pages\n\nA directory relative to the app root to find error pages for the proxy to serve.\nName each page after the HTTP status code it serves, e.g. 404.html, 500.html,\n502.html, 503.html, and 504.html.",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "require_destination": {
+      "description": "Require destinations\n\nWhether deployments require a destination to be specified, defaults to `false`:",
+      "type": "boolean"
+    },
+    "primary_role": {
+      "description": "Primary role\n\nThis defaults to `web`, but if you have no web role, you can change this:",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "allow_empty_roles": {
+      "description": "Allowing empty roles\n\nWhether roles with no servers are allowed. Defaults to `false`:",
+      "type": "boolean"
+    },
+    "retain_containers": {
+      "description": "Retain containers\n\nHow many old containers and images we retain, defaults to 5:",
+      "type": "integer"
+    },
+    "minimum_version": {
+      "description": "Minimum version\n\nThe minimum version of Kamal required to deploy this configuration, defaults to `nil`:",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "readiness_delay": {
+      "description": "Readiness delay\n\nSeconds to wait for a container to boot after it is running, default 7.\n\nThis only applies to containers that do not run a proxy or specify a healthcheck:",
+      "type": "integer"
+    },
+    "deploy_timeout": {
+      "description": "Deploy timeout\n\nHow long to wait for a container to become ready, default 30:",
+      "type": "integer"
+    },
+    "drain_timeout": {
+      "description": "Drain timeout\n\nHow long to wait for a container to drain, default 30:",
+      "type": "integer"
+    },
+    "stop_timeout": {
+      "description": "Stop timeout\n\nHow long to wait for a container to stop after SIGTERM, default is\nthe drain_timeout for non-proxied roles and 10s (Docker default) for proxied roles.\nCan be overridden per role:",
+      "type": "integer"
+    },
+    "run_directory": {
+      "description": "Run directory\n\nDirectory to store kamal runtime files in on the host, default `.kamal`:",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "ssh": {
+      "description": "SSH options\n\nSee kamal docs ssh:",
+      "type": "object",
+      "properties": {
+        "user": {
+          "description": "The SSH user\n\nDefaults to `root`:",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "port": {
+          "description": "The SSH port\n\nDefaults to 22:",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "proxy": {
+          "description": "Proxy host\n\nSpecified in the form <host> or <user>@<host>:",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "proxy_command": {
+          "description": "Proxy command\n\nA custom proxy command, required for older versions of SSH:",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "log_level": {
+          "description": "Log level\n\nDefaults to `fatal`. Set this to `debug` if you are having SSH connection issues.",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "keys_only": {
+          "description": "Keys only\n\nSet to `true` to use only private keys from the `keys` and `key_data` parameters,\neven if ssh-agent offers more identities. This option is intended for\nsituations where ssh-agent offers many different identities or you\nneed to overwrite all identities and force a single one.",
+          "type": "boolean"
+        },
+        "keys": {
+          "description": "Keys\n\nAn array of file names of private keys to use for public key\nand host-based authentication:",
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "key_data": {
+          "description": "Key data\n\nAn array of strings, with each element of the array being a secret name.",
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "config": {
+          "description": "Config\n\nSet to true to load the default OpenSSH config files (~/.ssh/config,\n/etc/ssh_config), to false ignore config files, or to a file path\n(or array of paths) to load specific configuration. Defaults to true.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          ]
+        },
+        "forward_agent": {
+          "description": "Forward agent\n\nWhether to forward the local SSH agent to the remote host. Defaults to\ntrue (sshkit's default). Set to false when connecting through a jump\nhost or tunnel that does not support agent forwarding (for example,\nCloudflare Access for Infrastructure with SSH).",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "builder": {
+      "description": "Builder options\n\nSee kamal docs builder:",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "description": "Arch\n\nThe architectures to build for — you can set an array or just a single value.\n\nAllowed values are `amd64` and `arm64`:",
+          "anyOf": [
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          ]
+        },
+        "remote": {
+          "description": "Remote\n\nThe connection string for a remote builder. If supplied, Kamal will use this\nfor builds that do not match the local architecture of the deployment host.",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "local": {
+          "description": "Local\n\nIf set to false, Kamal will always use the remote builder even when building\nthe local architecture.\n\nDefaults to true:",
+          "type": "boolean"
+        },
+        "pack": {
+          "description": "Buildpack configuration\n\nThe build configuration for using pack to build a Cloud Native Buildpack image.\n\nFor additional buildpack customization options you can create a project descriptor\nfile(project.toml) that the Pack CLI will automatically use.\nSee https://buildpacks.io/docs/for-app-developers/how-to/build-inputs/use-project-toml/ for more information.",
+          "type": "object",
+          "properties": {
+            "builder": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            "buildpacks": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "cache": {
+          "description": "Builder cache\n\nThe type must be either 'gha' or 'registry'.\n\nThe image is only used for registry cache and is not compatible with the Docker driver:",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ],
+              "enum": [
+                "gha",
+                "registry"
+              ]
+            },
+            "options": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            "image": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "context": {
+          "description": "Build context\n\nIf this is not set, then a local Git clone of the repo is used.\nThis ensures a clean build with no uncommitted changes.\n\nTo use the local checkout instead, you can set the context to `.`, or a path to another directory.",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "dockerfile": {
+          "description": "Dockerfile\n\nThe Dockerfile to use for building, defaults to `Dockerfile`:",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "target": {
+          "description": "Build target\n\nIf not set, then the default target is used:",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "args": {
+          "description": "Build arguments\n\nAny additional build arguments, passed to `docker build` with `--build-arg <key>=<value>`:",
+          "type": "object"
+        },
+        "secrets": {
+          "description": "Build secrets\n\nValues are read from `.kamal/secrets`:",
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "ssh": {
+          "description": "SSH\n\nSSH agent socket or keys to expose to the build:",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "driver": {
+          "description": "Driver\n\nThe build driver to use, defaults to `docker-container`:",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "provenance": {
+          "description": "Provenance\n\nIt is used to configure provenance attestations for the build result.\nThe value can also be a boolean to enable or disable provenance attestations.",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "sbom": {
+          "description": "SBOM (Software Bill of Materials)\n\nIt is used to configure SBOM generation for the build result.\nThe value can also be a boolean to enable or disable SBOM generation.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "accessories": {
+      "description": "Accessories\n\nAdditional services to run in Docker, see kamal docs accessory:",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "description": "Service name\n\nThis is used in the service label and defaults to `<service>-<accessory>`,\nwhere `<service>` is the main service name from the root configuration:",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "image": {
+            "description": "Image\n\nThe Docker image to use.\nPrefix it with its server when using root level registry different from Docker Hub.\nDefine registry directly or via anchors when it differs from root level registry.",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "registry": {
+            "description": "Registry\n\nBy default accessories use Docker Hub registry.\nYou can specify different registry per accessory with this option.\nDon't prefix image with this registry server.\nUse anchors if you need to set the same specific registry for several accessories.\n\n```yml\nregistry:\n  <<: *specific-registry\n```\n\nSee kamal docs registry for more information:",
+            "type": "object",
+            "properties": {
+              "server": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "username": {
+                "anyOf": [
+                  {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                ]
+              },
+              "password": {
+                "anyOf": [
+                  {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "host": {
+            "description": "Accessory hosts\n\nSpecify one of `host`, `hosts`, `role`, `roles`, `tag` or `tags`:",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 1,
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "role": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "tag": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "cmd": {
+            "description": "Custom command\n\nYou can set a custom command to run in the container if you do not want to use the default:",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "port": {
+            "description": "Port mappings\n\nPorts must include the address to bind to. Without one, Docker binds the port\non all interfaces, which makes it public. Use the full `ip:host:container` form\n(or the bracketed `[ip]:host:container` form for IPv6):\n\n- `\"127.0.0.1:3306:3306\"` binds localhost only (private — the usual choice for\n  databases, caches, and other backing services)\n- `\"0.0.0.0:3306:3306\"` binds all interfaces (public — reachable from the\n  internet; only use this when you really mean it)\n- `\"[::1]:3306:3306\"` IPv6 localhost\n\nThe same applies to ports published with `publish` in `options`.\n\nSee [https://docs.docker.com/engine/network/port-publishing/](https://docs.docker.com/engine/network/port-publishing/),\nand especially note the security implications of exposing ports publicly.",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "labels": {
+            "description": "Labels",
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "options": {
+            "description": "Options\n\nThese are passed to the Docker run command in the form `--<name> <value>`:",
+            "type": "object",
+            "properties": {
+              "restart": {
+                "type": "string",
+                "pattern": "^(?:no|always|unless-stopped|on-failure(?::\\d+)?)$"
+              }
+            }
+          },
+          "env": {
+            "description": "Environment variables\n\nSee kamal docs env for more information:",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "clear": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "secret": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              }
+            ]
+          },
+          "files": {
+            "description": "Copying files\n\nYou can specify files to mount into the container.\n\nThey will be uploaded from the local repo to the host and then mounted.\nERB files will be evaluated before being copied.\n\nYou can use the string format: `local:remote` or `local:remote:options`\nwhere the options can be `ro` for read-only or `z`/`Z` for SELinux labels",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "local": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "remote": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "mode": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "owner": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "options": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "directories": {
+            "description": "Directories\n\nYou can specify directories to mount into the container. They will be created on the host\nbefore being mounted.\n\nYou can use the string format: `local:remote` or `local:remote:options`\nwhere the options can be `ro` for read-only or `z`/`Z` for SELinux labels",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "local": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "remote": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "mode": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "owner": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "options": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "volumes": {
+            "description": "Volumes\n\nAny other volumes to mount, in addition to the files and directories.\nThey are not created or copied before mounting:",
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "network": {
+            "description": "Network\n\nThe network the accessory will be attached to.\n\nDefaults to kamal:",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "proxy": {
+            "description": "Proxy\n\nYou can run your accessory behind the Kamal proxy. See kamal docs proxy for more information",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "description": "Hosts\n\nThe hosts that will be used to serve the app. The proxy will only route requests\nto this host to your app.\n\nIf no hosts are set, then all requests will be forwarded, except for matching\nrequests for other apps deployed on that server that do have a host set.\n\nSpecify one of `host` or `hosts`.",
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  "hosts": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "minProperties": 1,
+                          "maxProperties": 1,
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "number",
+                                    "boolean"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "app_port": {
+                    "description": "App port\n\nThe port the application container is exposed on.\n\nDefaults to 80:",
+                    "type": "integer"
+                  },
+                  "ssl": {
+                    "description": "SSL\n\nkamal-proxy can provide automatic HTTPS for your application via Let's Encrypt.\n\nThis requires that we are deploying to one server and the host option is set.\nThe host value must point to the server we are deploying to, and port 443 must be\nopen for the Let's Encrypt challenge to succeed.\n\nIf you set `ssl` to `true`, `kamal-proxy` will stop forwarding headers to your app,\nunless you explicitly set `forward_headers: true`\n\nDefaults to `false`:",
+                    "type": [
+                      "boolean",
+                      "object"
+                    ]
+                  },
+                  "ssl_redirect": {
+                    "description": "SSL redirect\n\nBy default, kamal-proxy will redirect all HTTP requests to HTTPS when SSL is enabled.\nIf you prefer that HTTP traffic is passed through to your application (along with\nHTTPS traffic), you can disable this redirect by setting `ssl_redirect: false`:",
+                    "type": "boolean"
+                  },
+                  "forward_headers": {
+                    "description": "Forward headers\n\nWhether to forward the `X-Forwarded-For` and `X-Forwarded-Proto` headers.\n\nIf you are behind a trusted proxy, you can set this to `true` to forward the headers.\n\nBy default, kamal-proxy will not forward the headers if the `ssl` option is set to `true`, and\nwill forward them if it is set to `false`.",
+                    "type": "boolean"
+                  },
+                  "response_timeout": {
+                    "description": "Response timeout\n\nHow long to wait for requests to complete before timing out, defaults to 30 seconds:",
+                    "type": "integer"
+                  },
+                  "path_prefix": {
+                    "description": "Path-based routing\n\nFor applications that split their traffic to different services based on the request path,\nyou can use path-based routing to mount services under different path prefixes.\nUsage sample: path_prefix: '/api'\n\nYou can also specify multiple paths in two ways.\n\nWhen using path_prefix you can supply multiple routes separated by commas.",
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  "path_prefixes": {
+                    "description": "You can also specify paths as a list of paths, the configuration will be\nrolled together into a comma separated string.",
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "strip_path_prefix": {
+                    "description": "By default, the path prefix will be stripped from the request before it is forwarded upstream.\n\nSo in the example above, a request to /api/users/123 will be forwarded to web-1 as /users/123.\n\nTo instead forward the request with the original path (including the prefix),\nspecify --strip-path-prefix=false",
+                    "type": "boolean"
+                  },
+                  "healthcheck": {
+                    "description": "Healthcheck\n\nWhen deploying, the proxy will by default hit `/up` once every second until we hit\nthe deploy timeout, with a 5-second timeout for each request.\n\nOnce the app is up, the proxy will stop hitting the healthcheck endpoint.",
+                    "type": "object",
+                    "properties": {
+                      "interval": {
+                        "type": "integer"
+                      },
+                      "path": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "timeout": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "buffering": {
+                    "description": "Buffering\n\nWhether to buffer request and response bodies in the proxy.\n\nBy default, buffering is enabled with a max request body size of 1GB and no limit\nfor response size.\n\nYou can also set the memory limit for buffering, which defaults to 1MB; anything\nlarger than that is written to disk.",
+                    "type": "object",
+                    "properties": {
+                      "requests": {
+                        "type": "boolean"
+                      },
+                      "responses": {
+                        "type": "boolean"
+                      },
+                      "max_request_body": {
+                        "type": "integer"
+                      },
+                      "max_response_body": {
+                        "type": "integer"
+                      },
+                      "memory": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "logging": {
+                    "description": "Logging\n\nConfigure request logging for the proxy.\nYou can specify request and response headers to log.\nBy default, `Cache-Control`, `Last-Modified`, and `User-Agent` request headers are logged:",
+                    "type": "object",
+                    "properties": {
+                      "request_headers": {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        }
+                      },
+                      "response_headers": {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "run": {
+                    "description": "Run configuration\n\nThese options are used when booting the proxy container.\n\nThe proxy times out slow and idle client connections. Each timeout can be\nchanged with an environment variable, set with `env` in `options`:\n\n- `KAMAL_PROXY_READ_HEADER_TIMEOUT` — time to receive the request headers (default 10s)\n- `KAMAL_PROXY_REQUEST_BODY_TIMEOUT` — time to wait for more of the request body (default 60s)\n- `KAMAL_PROXY_IDLE_TIMEOUT` — time to keep an idle keep-alive connection open (default 60s)\n\nBehind a load balancer that keeps idle connections to the proxy open for\nlonger, such as AWS ALB, set the idle timeout above the load balancer's.\nA value of `0` disables a timeout.",
+                    "type": "object",
+                    "properties": {
+                      "http_port": {
+                        "type": "integer"
+                      },
+                      "https_port": {
+                        "type": "integer"
+                      },
+                      "metrics_port": {
+                        "type": "integer"
+                      },
+                      "debug": {
+                        "type": "boolean"
+                      },
+                      "log_max_size": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "publish": {
+                        "type": "boolean"
+                      },
+                      "bind_ips": {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        }
+                      },
+                      "registry": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "repository": {
+                        "description": "(defaults to Docker Hub)",
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "version": {
+                        "description": "(defaults to `basecamp/kamal-proxy`)",
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "options": {
+                        "type": "object"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false,
+                "not": {
+                  "required": [
+                    "host",
+                    "hosts"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "host"
+            ]
+          },
+          {
+            "required": [
+              "hosts"
+            ]
+          },
+          {
+            "required": [
+              "role"
+            ]
+          },
+          {
+            "required": [
+              "roles"
+            ]
+          },
+          {
+            "required": [
+              "tag"
+            ]
+          },
+          {
+            "required": [
+              "tags"
+            ]
+          }
+        ]
+      }
+    },
+    "proxy": {
+      "description": "Proxy\n\nConfiguration for kamal-proxy, see kamal docs proxy:",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "host": {
+              "description": "Hosts\n\nThe hosts that will be used to serve the app. The proxy will only route requests\nto this host to your app.\n\nIf no hosts are set, then all requests will be forwarded, except for matching\nrequests for other apps deployed on that server that do have a host set.\n\nSpecify one of `host` or `hosts`.",
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            "hosts": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 1,
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "app_port": {
+              "description": "App port\n\nThe port the application container is exposed on.\n\nDefaults to 80:",
+              "type": "integer"
+            },
+            "ssl": {
+              "description": "SSL\n\nkamal-proxy can provide automatic HTTPS for your application via Let's Encrypt.\n\nThis requires that we are deploying to one server and the host option is set.\nThe host value must point to the server we are deploying to, and port 443 must be\nopen for the Let's Encrypt challenge to succeed.\n\nIf you set `ssl` to `true`, `kamal-proxy` will stop forwarding headers to your app,\nunless you explicitly set `forward_headers: true`\n\nDefaults to `false`:",
+              "type": [
+                "boolean",
+                "object"
+              ]
+            },
+            "ssl_redirect": {
+              "description": "SSL redirect\n\nBy default, kamal-proxy will redirect all HTTP requests to HTTPS when SSL is enabled.\nIf you prefer that HTTP traffic is passed through to your application (along with\nHTTPS traffic), you can disable this redirect by setting `ssl_redirect: false`:",
+              "type": "boolean"
+            },
+            "forward_headers": {
+              "description": "Forward headers\n\nWhether to forward the `X-Forwarded-For` and `X-Forwarded-Proto` headers.\n\nIf you are behind a trusted proxy, you can set this to `true` to forward the headers.\n\nBy default, kamal-proxy will not forward the headers if the `ssl` option is set to `true`, and\nwill forward them if it is set to `false`.",
+              "type": "boolean"
+            },
+            "response_timeout": {
+              "description": "Response timeout\n\nHow long to wait for requests to complete before timing out, defaults to 30 seconds:",
+              "type": "integer"
+            },
+            "path_prefix": {
+              "description": "Path-based routing\n\nFor applications that split their traffic to different services based on the request path,\nyou can use path-based routing to mount services under different path prefixes.\nUsage sample: path_prefix: '/api'\n\nYou can also specify multiple paths in two ways.\n\nWhen using path_prefix you can supply multiple routes separated by commas.",
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            "path_prefixes": {
+              "description": "You can also specify paths as a list of paths, the configuration will be\nrolled together into a comma separated string.",
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            "strip_path_prefix": {
+              "description": "By default, the path prefix will be stripped from the request before it is forwarded upstream.\n\nSo in the example above, a request to /api/users/123 will be forwarded to web-1 as /users/123.\n\nTo instead forward the request with the original path (including the prefix),\nspecify --strip-path-prefix=false",
+              "type": "boolean"
+            },
+            "healthcheck": {
+              "description": "Healthcheck\n\nWhen deploying, the proxy will by default hit `/up` once every second until we hit\nthe deploy timeout, with a 5-second timeout for each request.\n\nOnce the app is up, the proxy will stop hitting the healthcheck endpoint.",
+              "type": "object",
+              "properties": {
+                "interval": {
+                  "type": "integer"
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                "timeout": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            },
+            "buffering": {
+              "description": "Buffering\n\nWhether to buffer request and response bodies in the proxy.\n\nBy default, buffering is enabled with a max request body size of 1GB and no limit\nfor response size.\n\nYou can also set the memory limit for buffering, which defaults to 1MB; anything\nlarger than that is written to disk.",
+              "type": "object",
+              "properties": {
+                "requests": {
+                  "type": "boolean"
+                },
+                "responses": {
+                  "type": "boolean"
+                },
+                "max_request_body": {
+                  "type": "integer"
+                },
+                "max_response_body": {
+                  "type": "integer"
+                },
+                "memory": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            },
+            "logging": {
+              "description": "Logging\n\nConfigure request logging for the proxy.\nYou can specify request and response headers to log.\nBy default, `Cache-Control`, `Last-Modified`, and `User-Agent` request headers are logged:",
+              "type": "object",
+              "properties": {
+                "request_headers": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                },
+                "response_headers": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "run": {
+              "description": "Run configuration\n\nThese options are used when booting the proxy container.\n\nThe proxy times out slow and idle client connections. Each timeout can be\nchanged with an environment variable, set with `env` in `options`:\n\n- `KAMAL_PROXY_READ_HEADER_TIMEOUT` — time to receive the request headers (default 10s)\n- `KAMAL_PROXY_REQUEST_BODY_TIMEOUT` — time to wait for more of the request body (default 60s)\n- `KAMAL_PROXY_IDLE_TIMEOUT` — time to keep an idle keep-alive connection open (default 60s)\n\nBehind a load balancer that keeps idle connections to the proxy open for\nlonger, such as AWS ALB, set the idle timeout above the load balancer's.\nA value of `0` disables a timeout.",
+              "type": "object",
+              "properties": {
+                "http_port": {
+                  "type": "integer"
+                },
+                "https_port": {
+                  "type": "integer"
+                },
+                "metrics_port": {
+                  "type": "integer"
+                },
+                "debug": {
+                  "type": "boolean"
+                },
+                "log_max_size": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                "publish": {
+                  "type": "boolean"
+                },
+                "bind_ips": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                },
+                "registry": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                "repository": {
+                  "description": "(defaults to Docker Hub)",
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                "version": {
+                  "description": "(defaults to `basecamp/kamal-proxy`)",
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                "options": {
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "not": {
+            "required": [
+              "host",
+              "hosts"
+            ]
+          }
+        }
+      ]
+    },
+    "sshkit": {
+      "description": "SSHKit\n\nSee kamal docs sshkit:",
+      "type": "object",
+      "properties": {
+        "max_concurrent_starts": {
+          "description": "Max concurrent starts\n\nCreating SSH connections concurrently can be an issue when deploying to many servers.\nBy default, Kamal will limit concurrent connection starts to 30 at a time.",
+          "type": "integer"
+        },
+        "pool_idle_timeout": {
+          "description": "Pool idle timeout\n\nKamal sets a long idle timeout of 900 seconds on connections to try to avoid\nre-connection storms after an idle period, such as building an image or waiting for CI.",
+          "type": "integer"
+        },
+        "dns_retries": {
+          "description": "DNS retry settings\n\nSome resolvers (mDNSResponder, systemd-resolved, Tailscale) can drop lookups during\nbursts of concurrent SSH starts. Kamal will retry DNS failures automatically.\n\nNumber of retries after the initial attempt. Set to 0 to disable.",
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "boot": {
+      "description": "Boot options\n\nSee kamal docs boot:",
+      "type": "object",
+      "properties": {
+        "limit": {
+          "description": "The number or percentage of hosts to boot at a time.\nThis can be an integer (e.g., 3) or a percentage string (e.g., 25%).",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "wait": {
+          "description": "The number of seconds to wait between booting each group of hosts.",
+          "type": "integer"
+        },
+        "parallel_roles": {
+          "description": "Whether to boot roles in parallel on a host.\n\nIf a host has multiple roles, control whether they are booted in parallel or sequentially on that host.\n\nDefaults to false.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "logging": {
+      "description": "Logging\n\nDocker logging configuration, see kamal docs logging:",
+      "type": "object",
+      "properties": {
+        "driver": {
+          "description": "Driver\n\nThe logging driver to use, passed to Docker via `--log-driver`:",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "options": {
+          "description": "Options\n\nAny logging options to pass to the driver, passed to Docker via `--log-opt`:",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "description": "Output\n\nConfigure output loggers (OTel, file), see kamal docs output:",
+      "type": "object",
+      "properties": {
+        "otel": {
+          "description": "OTel\n\nShip deploy logs to an OpenTelemetry-compatible endpoint via OTLP HTTP.\n\nLogs are sent as OTLP log records with resource attributes derived from\nKamal's deploy tags (service, version, performer, destination, etc.)",
+          "type": "object",
+          "properties": {
+            "endpoint": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "file": {
+          "description": "File\n\nWrite deploy logs to a file on the local machine.\n\nOne log file is created per deploy, named with the timestamp and command.",
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "aliases": {
+      "description": "Aliases\n\nAlias configuration, see kamal docs alias:",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      },
+      "propertyNames": {
+        "pattern": "^[a-z0-9_-]+$"
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-": true
+  },
+  "additionalProperties": false
+}
